@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "118812186412",
+    "project_id": "flutter-task-manager-f3c89",
+    "storage_bucket": "flutter-task-manager-f3c89.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:118812186412:android:2c9b03ada6b455e2897e89",
+        "android_client_info": {
+          "package_name": "com.example.d109108_task_manager"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBZQOynCtz5FRSCw5_Od_gmFPkWVgwgjLY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
