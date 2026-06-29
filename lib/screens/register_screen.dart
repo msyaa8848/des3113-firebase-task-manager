@@ -274,7 +274,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          decoration: TextDecoration.underline,
                         ),
                       ),
                     ),

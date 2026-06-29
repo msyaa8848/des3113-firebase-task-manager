@@ -7,6 +7,19 @@ import 'edit_task_screen.dart';
 class HomePageScreen extends StatelessWidget {
   const HomePageScreen({super.key});
 
+  bool _isOverdue(DateTime dueDate, bool isCompleted) {
+    if (isCompleted) return false;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final due = DateTime(dueDate.year, dueDate.month, dueDate.day);
+    return due.isBefore(today);
+  }
+
+  String _formatDate(DateTime date) {
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
   void _confirmDelete(BuildContext context, String docId, String title) {
     showDialog(
       context: context,
@@ -48,7 +61,6 @@ class HomePageScreen extends StatelessWidget {
     final user = firebaseService.currentUser;
 
     return Scaffold(
-      // Gradient background for a modern, creative vibe
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
@@ -206,6 +218,12 @@ class HomePageScreen extends StatelessWidget {
                               final description = data != null && data.containsKey('description') ? (data['description'] ?? '') : '';
                               final isCompleted = data != null && data.containsKey('isCompleted') ? (data['isCompleted'] ?? false) : false;
 
+                              // Parse due date from Timestamp
+                              final Timestamp? dueDateTimestamp = data != null && data.containsKey('dueDate')
+                                  ? data['dueDate'] as Timestamp?
+                                  : null;
+                              final DateTime? dueDate = dueDateTimestamp?.toDate();
+
                               return AnimatedContainer(
                                 duration: const Duration(milliseconds: 300),
                                 margin: const EdgeInsets.only(bottom: 12),
@@ -232,11 +250,14 @@ class HomePageScreen extends StatelessWidget {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(16),
                                   child: Container(
-                                    // Visual color stripe on the left to indicate state
                                     decoration: BoxDecoration(
                                       border: Border(
                                         left: BorderSide(
-                                          color: isCompleted ? Colors.grey : Colors.indigo,
+                                          color: isCompleted
+                                              ? Colors.grey
+                                              : (_isOverdue(dueDate ?? DateTime.now(), isCompleted) && dueDate != null
+                                                  ? Colors.redAccent
+                                                  : Colors.indigo),
                                           width: 5,
                                         ),
                                       ),
@@ -267,13 +288,44 @@ class HomePageScreen extends StatelessWidget {
                                       ),
                                       subtitle: Padding(
                                         padding: const EdgeInsets.only(top: 6.0),
-                                        child: Text(
-                                          description,
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            decoration: isCompleted ? TextDecoration.lineThrough : null,
-                                            color: isCompleted ? Colors.grey.shade400 : const Color(0xFF64748B),
-                                          ),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            if (description.isNotEmpty)
+                                              Text(
+                                                description,
+                                                style: TextStyle(
+                                                  fontSize: 13,
+                                                  decoration: isCompleted ? TextDecoration.lineThrough : null,
+                                                  color: isCompleted ? Colors.grey.shade400 : const Color(0xFF64748B),
+                                                ),
+                                              ),
+                                            if (dueDate != null) ...[
+                                              const SizedBox(height: 6),
+                                              Row(
+                                                children: [
+                                                  Icon(
+                                                    Icons.calendar_today_rounded,
+                                                    size: 13,
+                                                    color: _isOverdue(dueDate, isCompleted)
+                                                        ? Colors.redAccent
+                                                        : Colors.indigo.shade300,
+                                                  ),
+                                                  const SizedBox(width: 4),
+                                                  Text(
+                                                    'Due: ${_formatDate(dueDate)}',
+                                                    style: TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.bold,
+                                                      color: _isOverdue(dueDate, isCompleted)
+                                                          ? Colors.redAccent
+                                                          : Colors.indigo.shade500,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ],
+                                          ],
                                         ),
                                       ),
                                       trailing: Row(
@@ -288,6 +340,7 @@ class HomePageScreen extends StatelessWidget {
                                                   docId: docId,
                                                   currentTitle: title,
                                                   currentDesc: description,
+                                                  currentDueDate: dueDate,
                                                 ),
                                               ),
                                             ),

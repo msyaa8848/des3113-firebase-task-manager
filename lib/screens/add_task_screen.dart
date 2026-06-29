@@ -13,6 +13,38 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   final _descController = TextEditingController();
   final _firebaseService = AppFirebaseService();
   bool _isLoading = false;
+  DateTime? _selectedDate;
+
+  String _formatDate(DateTime date) {
+    final months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return '${months[date.month - 1]} ${date.day}, ${date.year}';
+  }
+
+  Future<void> _selectDate(BuildContext context) async {
+    final DateTime? picked = await showDatePicker(
+      context: context,
+      initialDate: _selectedDate ?? DateTime.now(),
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2101),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: const ColorScheme.light(
+              primary: Colors.indigo,
+              onPrimary: Colors.white,
+              onSurface: Colors.black87,
+            ),
+          ),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null && picked != _selectedDate) {
+      setState(() {
+        _selectedDate = picked;
+      });
+    }
+  }
 
   void _saveTask() async {
     final title = _titleController.text.trim();
@@ -50,6 +82,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         title: title,
         description: desc,
         userId: user.uid,
+        dueDate: _selectedDate,
       );
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -178,7 +211,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                         const SizedBox(height: 20),
                         TextField(
                           controller: _descController,
-                          maxLines: 5,
+                          maxLines: 4,
                           enabled: !_isLoading,
                           style: const TextStyle(color: Color(0xFF334155)),
                           decoration: InputDecoration(
@@ -186,7 +219,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             alignLabelWithHint: true,
                             labelStyle: TextStyle(color: Colors.indigo.shade400),
                             prefixIcon: Padding(
-                              padding: const EdgeInsets.only(bottom: 90.0),
+                              padding: const EdgeInsets.only(bottom: 60.0),
                               child: Icon(Icons.description, color: Colors.indigo.shade300),
                             ),
                             enabledBorder: OutlineInputBorder(
@@ -199,6 +232,61 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
                             ),
                             filled: true,
                             fillColor: Colors.indigo.shade50.withValues(alpha: 0.15),
+                          ),
+                        ),
+                        const SizedBox(height: 20),
+                        // Due Date Picker Field
+                        InkWell(
+                          onTap: _isLoading ? null : () => _selectDate(context),
+                          borderRadius: BorderRadius.circular(16),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.indigo.shade100),
+                              color: Colors.indigo.shade50.withValues(alpha: 0.1),
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(Icons.calendar_today_rounded, color: Colors.indigo.shade400),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        'Due Date (Optional)',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w500,
+                                          color: Colors.indigo.shade400,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        _selectedDate == null
+                                            ? 'No due date selected'
+                                            : _formatDate(_selectedDate!),
+                                        style: const TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          color: Color(0xFF1E293B),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (_selectedDate != null && !_isLoading)
+                                  IconButton(
+                                    icon: const Icon(Icons.clear, color: Colors.redAccent, size: 20),
+                                    onPressed: () {
+                                      setState(() {
+                                        _selectedDate = null;
+                                      });
+                                    },
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 32),

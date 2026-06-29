@@ -49,6 +49,7 @@ class AppFirebaseService {
     required String title,
     required String description,
     required String userId,
+    DateTime? dueDate,
   }) async {
     return await _firestore.collection('tasks').add({
       'title': title,
@@ -56,6 +57,7 @@ class AppFirebaseService {
       'userId': userId,
       'isCompleted': false,
       'createdAt': FieldValue.serverTimestamp(),
+      'dueDate': dueDate != null ? Timestamp.fromDate(dueDate) : null,
     });
   }
 
@@ -64,10 +66,12 @@ class AppFirebaseService {
     required String docId,
     required String title,
     required String description,
+    DateTime? dueDate,
   }) async {
     await _firestore.collection('tasks').doc(docId).update({
       'title': title,
       'description': description,
+      'dueDate': dueDate != null ? Timestamp.fromDate(dueDate) : null,
     });
   }
 
